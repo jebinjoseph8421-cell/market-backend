@@ -1,64 +1,79 @@
 package com.product.entity;
 
-
 import jakarta.persistence.*;
 
 @Entity
 @Table(name = "products")
 public class Product {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
 
-    private String name;
+@Id
+@GeneratedValue(strategy = GenerationType.IDENTITY)
+private Integer id;
 
-    private String category;
+private String name;
 
-    private Double price;
+private String category;
 
-    private String productImg;
+private Double price;
 
-    public Product() {
-    }
+private String productImg;
 
-    public Integer getId() {
-        return id;
-    }
+// User who added this product
+@ManyToOne
+@JoinColumn(name = "user_id", nullable = false)
+private User user;
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
+public Product() {
+}
 
-    public String getName() {
-        return name;
-    }
+public Integer getId() {
+    return id;
+}
 
-    public void setName(String name) {
-        this.name = name;
-    }
+public void setId(Integer id) {
+    this.id = id;
+}
 
-    public String getCategory() {
-        return category;
-    }
+public String getName() {
+    return name;
+}
 
-    public void setCategory(String category) {
-        this.category = category;
-    }
+public void setName(String name) {
+    this.name = name;
+}
 
-    public Double getPrice() {
-        return price;
-    }
+public String getCategory() {
+    return category;
+}
 
-    public void setPrice(Double price) {
-        this.price = price;
-    }
+public void setCategory(String category) {
+    this.category = category;
+}
 
-    public String getProductImg() {
-        return productImg;
-    }
+public Double getPrice() {
+    return price;
+}
 
-    public void setProductImg(String productImg) {
-        this.productImg = productImg;
-    }
+public void setPrice(Double price) {
+    this.price = price;
+}
+
+public String getProductImg() {
+    return productImg;
+}
+
+public void setProductImg(String productImg) {
+    this.productImg = productImg;
+}
+
+public User getUser() {
+    return user;
+}
+
+public void setUser(User user) {
+    this.user = user;
+}
+
+
 }
