@@ -2,13 +2,11 @@ package com.product.controller;
 
 import com.product.dao.CartItemRepository;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
+
+import com.product.service.CloudinaryService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -73,7 +71,8 @@ private CartService cartService;
 @Autowired
 private UserService userService;
 
-
+@Autowired
+private CloudinaryService cloudinaryService;
 
 
 
@@ -85,10 +84,9 @@ private UserService userService;
 private UserRepository userRepository;
 
 
-
-// =====================================================
-// ADD PRODUCT
-// =====================================================
+//=====================================================
+//ADD PRODUCT
+//=====================================================
 
 @PostMapping("/add")
 public Product addProduct(
@@ -110,121 +108,52 @@ public Product addProduct(
 
 ) throws IOException {
 
-
     // =====================================================
     // FIND USER
     // =====================================================
 
-    User user =
-            userRepository
+    User user = userRepository
             .findById(userId)
             .orElseThrow(
-                () ->
-                new RuntimeException(
-                    "User not found"
-                )
+                    () -> new RuntimeException("User not found")
             );
 
 
     // =====================================================
-    // CREATE UPLOADS FOLDER
+    // UPLOAD IMAGE TO CLOUDINARY
     // =====================================================
 
-    Path uploadPath =
-            Paths.get("uploads");
-
-
-    if (!Files.exists(uploadPath)) {
-
-        Files.createDirectories(
-            uploadPath
-        );
-
-    }
-
-
-    // =====================================================
-    // GENERATE UNIQUE IMAGE FILE NAME
-    // =====================================================
-
-    String fileName =
-            UUID.randomUUID()
-            + "_"
-            + image.getOriginalFilename();
-
-
-    // =====================================================
-    // CREATE FILE PATH
-    // =====================================================
-
-    Path filePath =
-            uploadPath.resolve(
-                fileName
-            );
-
-
-    // =====================================================
-    // SAVE IMAGE
-    // =====================================================
-
-    Files.copy(
-
-        image.getInputStream(),
-
-        filePath,
-
-        StandardCopyOption.REPLACE_EXISTING
-
-    );
+    String imageUrl = cloudinaryService.uploadImage(image);
 
 
     // =====================================================
     // CREATE PRODUCT
     // =====================================================
 
-    Product product =
-            new Product();
+    Product product = new Product();
 
+    product.setName(name);
 
-    product.setName(
-        name
-    );
+    product.setCategory(category);
 
+    product.setPrice(price);
 
-    product.setCategory(
-        category
-    );
-
-
-    product.setPrice(
-        price
-    );
-
-
-    product.setProductImg(
-        fileName
-    );
+    product.setProductImg(imageUrl);
 
 
     // =====================================================
     // SET PRODUCT OWNER
     // =====================================================
 
-    product.setUser(
-        user
-    );
+    product.setUser(user);
 
 
     // =====================================================
     // SAVE PRODUCT
     // =====================================================
 
-    return productRepository.save(
-        product
-    );
-
+    return productRepository.save(product);
 }
-
 
 
 // =====================================================

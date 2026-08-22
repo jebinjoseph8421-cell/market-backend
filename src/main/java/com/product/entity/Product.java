@@ -17,6 +17,7 @@ private String category;
 
 private Double price;
 
+@Column(length = 1000)
 private String productImg;
 
 // User who added this product
